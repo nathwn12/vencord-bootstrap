@@ -10,6 +10,8 @@
 
 Installing Vencord normally means finding the right installer for each Discord branch and running it by hand. This script finds every standard install, drives the official released CLI and verifies the result, from one line you can paste into PowerShell.
 
+This is a **track-only fork** of [Vencord/Installer](https://github.com/Vencord/Installer). We publish one script — `vencord-setup.ps1` at the raw URL below — and nothing else: no releases and no version tags of our own. The `v`-tagged releases in the upstream repository belong to Vencord and are the engine this script downloads at run time; they are not releases of this fork.
+
 - **Every branch in one run.** Stable, PTB, Canary and Development are detected and patched together.
 - **Upstream engine.** It downloads Vencord's released `VencordInstallerCli.exe`; patching is not reimplemented here.
 - **Verified afterwards.** Each install is checked on disk and launched through its own updater on success.
@@ -77,14 +79,14 @@ $script = irm 'https://raw.githubusercontent.com/nathwn12/vencord-bootstrap/main
 The repository is one script. Edit `vencord-setup.ps1`, keep it pure ASCII with no BOM, and prove it before committing:
 
 ```powershell
-pwsh -NoProfile -File vencord-setup.ps1 -DryRun
+powershell -NoProfile -ExecutionPolicy Bypass -File vencord-setup.ps1 -DryRun
 ```
 
-That command exits `0` and prints either the plan or `Nothing to do.` when no Discord install exists. CI runs the same dry run on `windows-latest` for every push to `main` and every pull request, in `.github/workflows/ci.yml`. A pull request that only touches Markdown, `docs/` or `LICEN[CS]E` reports the check green without running it.
+That command exits `0` and prints either the plan or `Nothing to do.` when no Discord install exists. CI runs exactly that command on `windows-latest` for every push to `main` and every pull request, in `.github/workflows/ci.yml`. A pull request that only touches Markdown, `docs/` or `LICEN[CS]E` reports the check green without running it.
 
 ## Status
 
-**Experimental** — pre-release; interfaces may change.
+**Live script, no releases** — the raw URL on `main` is the delivery channel, so a change there reaches the one-liner immediately. Pin the URL to a commit if you need a fixed copy.
 
 ## Links
 

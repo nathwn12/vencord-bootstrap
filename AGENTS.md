@@ -15,7 +15,7 @@ Patching is NOT reimplemented here. All credit to Vencord upstream.
 ## Editing the script
 
 - Keep it pure ASCII, no BOM. A BOM breaks `irm`/`scriptblock` parsing.
-- Verify every change: `pwsh -NoProfile -File vencord-setup.ps1 -DryRun`.
+- Verify every change: `powershell -NoProfile -ExecutionPolicy Bypass -File vencord-setup.ps1 -DryRun` — the exact command CI runs. It prints the plan or `Nothing to do.` and exits 0; a docs-only PR skips it.
 - `raw.githubusercontent` caches ~5 min. Never judge a fresh push by an
   immediate fetch — retry before concluding anything is broken.
 
@@ -32,4 +32,4 @@ Patching is NOT reimplemented here. All credit to Vencord upstream.
   workflows. Nothing consumed them: the script downloads upstream's
   released engine at run time, the fork has zero releases, and the
   6-hourly sync served no consumer. That is why they are gone.
-- No releases, no tags. The deliverable is the script, not releases.
+- No releases and no tags of our own. This is a track-only fork of `Vencord/Installer`: the deliverable is `vencord-setup.ps1` at the raw `main` URL, not a published release. The `v*` tags present in a clone are inherited from upstream and point to upstream commits; never treat them as fork versions or bump them here.
