@@ -34,6 +34,8 @@ parameterised form:
 
 ## Use it
 
+The one-liner downloads and runs a remote script directly. Download and read `vencord-setup.ps1` before running it, then start with `-DryRun`. The engine is fetched from Vencord's `latest` release at run time: it is unpinned, and the script checks only its MZ header (no signature or hash verification), so authenticity rests with Vencord upstream. To avoid a changing script, pin the raw URL to a commit.
+
 Start with a dry run. It prints the plan and the exact engine commands, and changes nothing:
 
 ```powershell
