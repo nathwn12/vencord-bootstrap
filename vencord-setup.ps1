@@ -78,6 +78,21 @@ function Invoke-VencordSetup {
         return ($parts -join ' ')
     }
 
+    function Compare-AppDirName([string]$NameA, [string]$NameB) {
+        $partsA = ($NameA -replace '^app-', '') -split '\.'
+        $partsB = ($NameB -replace '^app-', '') -split '\.'
+        $count = [Math]::Max($partsA.Count, $partsB.Count)
+        for ($i = 0; $i -lt $count; $i++) {
+            $numA = 0
+            $numB = 0
+            if ($i -lt $partsA.Count) { [void][int]::TryParse($partsA[$i], [ref]$numA) }
+            if ($i -lt $partsB.Count) { [void][int]::TryParse($partsB[$i], [ref]$numB) }
+            if ($numA -gt $numB) { return 1 }
+            if ($numA -lt $numB) { return -1 }
+        }
+        return [string]::CompareOrdinal($NameA, $NameB)
+    }
+
     function Get-DiscordInstall([string]$BasePath, [string]$BranchName) {
         if (-not (Test-Path -LiteralPath $BasePath -PathType Container)) { return $null }
         $bestName = $null
@@ -85,7 +100,7 @@ function Invoke-VencordSetup {
         foreach ($d in (Get-ChildItem -LiteralPath $BasePath -Directory -Filter 'app-*')) {
             $resources = Join-Path $d.FullName 'resources'
             if (-not (Test-Path -LiteralPath (Join-Path $resources 'app.asar') -PathType Leaf)) { continue }
-            if ($null -eq $bestName -or [string]::CompareOrdinal($d.FullName, $bestName) -gt 0) {
+            if ($null -eq $bestDir -or (Compare-AppDirName $d.Name $bestDir.Name) -gt 0) {
                 $bestName = $d.FullName
                 $bestDir = $d
             }
