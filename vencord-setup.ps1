@@ -78,6 +78,11 @@ function Invoke-VencordSetup {
         return ($parts -join ' ')
     }
 
+    function Get-TargetSelectorArgs([string]$BranchNorm, [string]$Path) {
+        if ($BranchNorm -and $BranchNorm -ne 'development') { return @('--branch', $BranchNorm) }
+        return @('--location', $Path)
+    }
+
     function Compare-AppDirName([string]$NameA, [string]$NameB) {
         $partsA = ($NameA -replace '^app-', '') -split '\.'
         $partsB = ($NameB -replace '^app-', '') -split '\.'
@@ -298,12 +303,7 @@ function Invoke-VencordSetup {
         foreach ($t in $targets) {
             $action = @('--install')
             if ($t.Patched) { $action = @('--repair') }
-            if ($branchNorm -and $branchNorm -ne 'development') {
-                $action += @('--branch', $branchNorm)
-            }
-            else {
-                $action += @('--location', $t.Path)
-            }
+            $action += Get-TargetSelectorArgs -BranchNorm $branchNorm -Path $t.Path
             $cliActions[$t.Path] = $action
         }
 
@@ -315,12 +315,7 @@ function Invoke-VencordSetup {
                 Write-Host ("  would run: {0}" -f (Format-CliCommand $cliPath $cliActions[$t.Path]))
                 if ($wantOpenAsar) {
                     $oaArgs = @('--install-openasar')
-                    if ($branchNorm -and $branchNorm -ne 'development') {
-                        $oaArgs += @('--branch', $branchNorm)
-                    }
-                    else {
-                        $oaArgs += @('--location', $t.Path)
-                    }
+                    $oaArgs += Get-TargetSelectorArgs -BranchNorm $branchNorm -Path $t.Path
                     Write-Host ("  would run: {0}" -f (Format-CliCommand $cliPath $oaArgs))
                 }
                 if ($NoLaunch) {
@@ -411,12 +406,7 @@ function Invoke-VencordSetup {
 
             if ($wantOpenAsar) {
                 $oaArgs = @('--install-openasar')
-                if ($branchNorm -and $branchNorm -ne 'development') {
-                    $oaArgs += @('--branch', $branchNorm)
-                }
-                else {
-                    $oaArgs += @('--location', $t.Path)
-                }
+                $oaArgs += Get-TargetSelectorArgs -BranchNorm $branchNorm -Path $t.Path
                 Write-Host ("  Running: {0}" -f (Format-CliCommand $cliPath $oaArgs))
                 $roa = Invoke-Cli -ExePath $cliPath -ExeArgs $oaArgs
                 $alreadyInstalled = $false
