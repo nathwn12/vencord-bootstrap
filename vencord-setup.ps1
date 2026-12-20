@@ -95,13 +95,11 @@ function Invoke-VencordSetup {
 
     function Get-DiscordInstall([string]$BasePath, [string]$BranchName) {
         if (-not (Test-Path -LiteralPath $BasePath -PathType Container)) { return $null }
-        $bestName = $null
         $bestDir = $null
         foreach ($d in (Get-ChildItem -LiteralPath $BasePath -Directory -Filter 'app-*')) {
             $resources = Join-Path $d.FullName 'resources'
             if (-not (Test-Path -LiteralPath (Join-Path $resources 'app.asar') -PathType Leaf)) { continue }
             if ($null -eq $bestDir -or (Compare-AppDirName $d.Name $bestDir.Name) -gt 0) {
-                $bestName = $d.FullName
                 $bestDir = $d
             }
         }
