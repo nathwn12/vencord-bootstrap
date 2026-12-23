@@ -74,7 +74,7 @@ jobs:
           # CI-only lint, never a runtime dependency of vencord-setup.ps1.
           # Dependabot does not track PSGallery, so bump this pin manually.
           if (Get-Command Install-PSResource -ErrorAction SilentlyContinue) {
-            Install-PSResource -Name PSScriptAnalyzer -Version 1.25.0 -Force -Scope CurrentUser -TrustRepository
+            Install-PSResource -Name PSScriptAnalyzer -Version 1.25.0 -Scope CurrentUser -TrustRepository
           } else {
             Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Force -Scope CurrentUser
           }
