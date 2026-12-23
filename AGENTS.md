@@ -11,11 +11,13 @@ Patching is NOT reimplemented here. All credit to Vencord upstream.
 - `README.md` — user-facing install docs (owned by quill).
 - `LICENSE` — upstream's license, kept with the fork.
 - `.github/workflows/ci.yml` — dry-run smoke test on push and pull requests.
+- `PSScriptAnalyzerSettings.psd1` — analyzer settings for the CI lint step.
 
 ## Editing the script
 
 - Keep it pure ASCII, no BOM. A BOM breaks `irm`/`scriptblock` parsing.
 - Verify every change: `powershell -NoProfile -ExecutionPolicy Bypass -File vencord-setup.ps1 -DryRun` — the exact command CI runs. It prints the plan or `Nothing to do.` and exits 0; a docs-only PR skips it.
+- CI also runs PSScriptAnalyzer against `vencord-setup.ps1` using `PSScriptAnalyzerSettings.psd1` when code changes; that step is CI-only and never a runtime dependency.
 - `raw.githubusercontent` caches ~5 min. Never judge a fresh push by an
   immediate fetch — retry before concluding anything is broken.
 

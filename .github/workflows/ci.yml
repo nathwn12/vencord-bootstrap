@@ -67,6 +67,19 @@ jobs:
             Write-Host "::error::expected 'Nothing to do.' output (no Discord on the runner), got the output above"
             exit 1
           }
+      - name: PSScriptAnalyzer (pinned)
+        if: steps.scope.outputs.code == 'true'
+        shell: pwsh
+        run: |
+          # CI-only lint, never a runtime dependency of vencord-setup.ps1.
+          # Dependabot does not track PSGallery, so bump this pin manually.
+          if (Get-Command Install-PSResource -ErrorAction SilentlyContinue) {
+            Install-PSResource -Name PSScriptAnalyzer -Version 1.25.0 -Force -Scope CurrentUser -TrustRepository
+          } else {
+            Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Force -Scope CurrentUser
+          }
+          Import-Module PSScriptAnalyzer
+          Invoke-ScriptAnalyzer -Path .\vencord-setup.ps1 -Settings .\PSScriptAnalyzerSettings.psd1 -EnableExit
       - name: Scope
         if: always()
         run: |
