@@ -1,46 +1,10 @@
 <#
 .SYNOPSIS
-    vencord-setup.ps1 - auto-detects Discord installs and installs/repairs Vencord on them.
-
-.DESCRIPTION
-    The one owned delta of the Installer2 fork. Detects existing Discord installs
-    (stable / PTB / Canary / Development) under %LOCALAPPDATA%, then downloads the
-    released VencordInstallerCli.exe once and drives it with its own flags
-    (--install / --repair / --install-openasar / --location / --branch).
-    Patching is NOT reimplemented here; the Go CLI is the engine, this script is the driver.
-
-    Admin rights are NOT required (everything happens under %LOCALAPPDATA%).
-    Requires Windows PowerShell 5.1 or newer (works on pwsh too).
-
-    After an all-success run the script launches the Discord install(s) it just set up,
-    using the install's own updater (Update.exe --processStart <Discord*.exe>, the
-    canonical shortcut target) so it is agnostic to the branch (stable / PTB / canary /
-    development); the executable name is resolved FROM THE INSTALL, never from a branch
-    table. A launch failure prints a WARNING and never changes the exit code; -NoLaunch
-    suppresses the launch entirely, and a dry run or a failed run never launches.
-
-.USAGE - one-liner (runs with zero parameters: auto-detect, install/repair Vencord, no OpenAsar):
-    iex (irm 'https://raw.githubusercontent.com/nathwn12/vencord-bootstrap/main/vencord-setup.ps1')
-
-.USAGE - parameterized form (dry-run / OpenAsar opt-in):
-    & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/nathwn12/vencord-bootstrap/main/vencord-setup.ps1'))) -DryRun -IncludeOpenAsar
-
-.PARAMETERS
-    -DryRun           Print the plan (installs, patched state, exact CLI commands) and touch nothing.
-    -Repair           Use upstream --repair for the main action on each install (force fresh Vencord builds; default OFF).
-    -EngineSha256 <h> Optional SHA256 pin for VencordInstallerCli.exe (64 hex chars, optional 'sha256:' prefix); verified before execution.
-    -Json             Emit one compressed JSON result object on the success stream; human text goes to the verbose stream.
-    -Verbose          Print diagnostics (targets found, engine cache decision, pin result) on the verbose stream.
-    -IncludeOpenAsar  Also install OpenAsar on each detected install (default OFF).
-    -ExcludeOpenAsar  Explicit no-OpenAsar; identical to the default, exists for explicitness.
-    -Branch <b>       Narrow targeting to one branch: stable | ptb | canary | development (alias: dev).
-    -Location <path>  Narrow targeting to one Discord install base directory (e.g. %LOCALAPPDATA%\Discord).
-    -NoLaunch         Do not launch the Discord install(s) after a successful run (default: launch them).
-
+    Installs or repairs Vencord on detected Discord installs via upstream VencordInstallerCli.exe.
+.PARAMETER EngineSha256
+    Optional SHA256 pin for the engine; verified before execution.
 .NOTES
-    Exit codes: 0 success (and dry-run, even when nothing is found) - 1 install failure - 2 usage/detection error.
-    Every install is verified on disk after the engine runs (original asar renamed + stub in place); transient failures (Discord file lock) are retried up to twice, re-closing Discord first; deterministic failures end immediately.
-    If Discord is running the script closes it automatically (graceful close first, then force-kill), so the patcher never hits errno 32.
+    Exit codes: 0 success, 1 install failure, 2 usage/detection error.
 #>
 [CmdletBinding()]
 param(
@@ -337,7 +301,7 @@ function Invoke-VencordSetup {
             if ($DryRun) {
                 Out-Text 'Nothing to do.'
                 Complete-Result 0 'Nothing to do.'
-                return   # dry-run with nothing found: exit 0
+                return
             }
             $msg = 'ERROR: none found. Install Discord first, then re-run this script.'
             Out-Text $msg
@@ -425,7 +389,7 @@ function Invoke-VencordSetup {
             Out-Text ''
             Out-Text 'Dry run complete - nothing was downloaded, executed, or modified.'
             Complete-Result 0 'Dry run complete - nothing was downloaded, executed, or modified.'
-            return   # exit 0
+            return
         }
 
         $tls = [System.Net.ServicePointManager]::SecurityProtocol
@@ -531,7 +495,7 @@ function Invoke-VencordSetup {
 
             $verb = 'install'
             if ($Repair) { $verb = 'repair' }
-            $maxAttempts = 3   # initial run + up to 2 retries
+            $maxAttempts = 3
             $done = $false
             for ($a = 1; $a -le $maxAttempts -and -not $done; $a++) {
                 if ($a -gt 1) {
