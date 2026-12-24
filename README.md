@@ -14,7 +14,7 @@ Preview first (changes nothing):
 & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/nathwn12/vencord-bootstrap/main/vencord-setup.ps1'))) -DryRun
 ```
 
-## Options
+## Configure it
 
 | Switch | Effect |
 | --- | --- |
@@ -32,6 +32,10 @@ Exit codes: `0` success, `1` install failure, `2` usage or detection error.
 ## Requirements
 
 Windows 10 or 11 with the Discord app installed, Windows PowerShell 5.1 or newer (`pwsh` 7 works), and network access to `github.com`. No admin rights.
+
+## Status
+
+**Unverified** — as-is, use at your own risk.
 
 ## Links
 
