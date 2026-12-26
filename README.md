@@ -1,5 +1,8 @@
 # vencord-bootstrap
 
+[![CI](https://github.com/nathwn12/vencord-bootstrap/actions/workflows/ci.yml/badge.svg)](https://github.com/nathwn12/vencord-bootstrap/actions/workflows/ci.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+
 Installs or repairs Vencord on every detected Discord install (Stable, PTB, Canary, Development) by driving upstream's released `VencordInstallerCli.exe`. This fork publishes only `vencord-setup.ps1` at the raw URL below; it makes no releases of its own.
 
 ## Install
