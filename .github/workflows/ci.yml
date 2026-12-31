@@ -6,11 +6,16 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   script-smoke:
     permissions:
       contents: read
     runs-on: windows-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout code
